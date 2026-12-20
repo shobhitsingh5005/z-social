@@ -1,253 +1,271 @@
-<script type="module">
-import { initializeApp } from "https://gstatic.com";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://gstatic.com";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://gstatic.com";
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050811">
+  <meta name="description" content="Z Social — Global Social Network">
+  <title>Z Social — Global Social Network</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{--bg:#050811;--panel:#0d1426;--panel2:#111c33;--line:#22304c;--text:#f4f7ff;--sub:#9aa9c4;--blue:#38bdf8;--purple:#818cf8;--pink:#f472b6;--danger:#fb7185}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#111d38 0,#050811 42%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer} .hidden{display:none!important}
+    .splash{position:fixed;inset:0;z-index:20;background:#050811;display:grid;place-items:center;transition:opacity .45s}
+    .brandmark{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#38bdf8,#6366f1);display:grid;place-items:center;font-size:34px;font-weight:900;color:white;box-shadow:0 10px 40px #38bdf844}
+    .splash-inner{text-align:center}.splash-inner h1{letter-spacing:2px;margin:12px 0 0}.splash-inner p{color:var(--sub);margin:4px}
+    header{position:sticky;top:0;z-index:5;background:#070d1bea;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .top{max-width:900px;margin:auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.5px}.brand .brandmark{width:38px;height:38px;border-radius:12px;font-size:23px}
+    .top-actions{display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 13px;border-radius:12px}
+    main{max-width:680px;margin:18px auto 100px;padding:0 13px}.card{background:linear-gradient(145deg,#101a30,#0b1222);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:14px;box-shadow:0 12px 35px #0003}
+    h2{font-size:19px;margin:0 0 12px}.muted{color:var(--sub);font-size:13px}.field{width:100%;border:1px solid var(--line);background:#080f1e;color:var(--text);padding:12px;border-radius:12px;outline:none;margin:6px 0}.field:focus{border-color:var(--blue)}
+    .primary{background:linear-gradient(100deg,#0284c7,#4f46e5);border:0;color:white;font-weight:750;padding:12px 16px;border-radius:12px}.primary:disabled{opacity:.55;cursor:wait}
+    .linkbtn{background:none;border:0;color:var(--blue);padding:10px 2px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+    .avatar{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#6366f1);font-weight:800}
+    .badge{color:#38bdf8;font-size:12px}.stories{display:flex;gap:13px;overflow:auto;padding:4px 0 10px}.story-item{min-width:66px;text-align:center;font-size:12px;color:var(--sub);cursor:pointer}
+    .story-ring{width:58px;height:58px;padding:3px;border-radius:50%;margin:auto auto 5px;background:linear-gradient(135deg,#38bdf8,#a855f7,#f472b6)}
+    .story-ring img{width:100%;height:100%;object-fit:cover;border:3px solid #0b1222;border-radius:50%}
+    .post-media{width:100%;max-height:520px;object-fit:contain;background:#030712;border-radius:13px;margin-top:12px}
+    .post-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:10px 0}
+    .actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px;flex-wrap:wrap}
+    .act{background:#111c33;border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:10px}.act.liked{color:#fb7185;border-color:#fb718566}
+    .comment{padding:8px 10px;background:#080f1e;border-radius:10px;margin-top:7px;font-size:13px;overflow-wrap:anywhere}
+    .bottom{position:fixed;z-index:6;bottom:0;left:0;right:0;background:#080e1df2;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}
+    .nav{background:transparent;color:var(--sub);border:0;padding:9px 13px;border-radius:12px;font-size:13px}.nav.active{background:#132642;color:var(--blue)}
+    .chatbox{height:330px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:#080f1e;border:1px solid var(--line);border-radius:13px}
+    .bubble{padding:9px 11px;border:1px solid var(--line);background:#101b31;border-radius:12px;max-width:90%;overflow-wrap:anywhere}
+    .modal{position:fixed;inset:0;background:#000d;z-index:15;display:none;place-items:center;padding:18px}.modal.open{display:grid}.modal-card{width:min(500px,100%);background:#0b1426;border:1px solid var(--line);border-radius:18px;padding:16px}
+    .story-view{width:100%;max-height:65vh;object-fit:contain;border-radius:12px;background:#000}
+    .notice{padding:10px 12px;border:1px solid #854d0e;background:#42200655;color:#fde68a;border-radius:12px;font-size:12px;line-height:1.45}
+    .empty{text-align:center;color:var(--sub);padding:25px 8px}
+    @media(min-width:700px){main{margin-top:24px}.bottom{gap:20px}.nav{font-size:14px}}
+  </style>
+</head>
+<body>
+  <div class="splash" id="splash"><div class="splash-inner"><div class="brandmark">Z</div><h1>Z SOCIAL</h1><p>Global Social Network</p></div></div>
+  <header><div class="top">
+    <div class="brand"><div class="brandmark">Z</div><div>Z SOCIAL<div class="muted">Global Social Network</div></div></div>
+    <div class="top-actions"><button id="installBtn" class="pill hidden">⬇ Install</button><button id="logoutBtn" class="pill hidden">Logout</button></div>
+  </div></header>
 
-const $ = id => document.getElementById(id);
+  <main>
+    <section id="authView" class="card">
+      <div style="text-align:center;padding:8px 0 16px"><div class="brandmark" style="margin:auto">Z</div><h2 style="margin:12px 0 4px">Welcome to Z Social</h2><div class="muted">Connect • Share • Discover</div></div>
+      <div id="authNameWrap" class="hidden"><label class="muted" for="authName">आपका नाम</label><input id="authName" class="field" placeholder="नाम लिखें" autocomplete="name"></div>
+      <label class="muted" for="authEmail">Email</label><input id="authEmail" class="field" type="email" placeholder="आपका ईमेल" autocomplete="email">
+      <label class="muted" for="authPass">Password</label><input id="authPass" class="field" type="password" placeholder="कम से कम 6 अक्षर" autocomplete="current-password">
+      <button id="authSubmit" class="primary" style="width:100%;margin-top:10px">Login करें</button>
+      <div style="text-align:center"><button id="authToggle" class="linkbtn">नया अकाउंट बनाएं (Sign Up)</button></div>
+      <p id="authError" class="muted" role="alert"></p>
+    </section>
 
-// स्प्लैश स्क्रीन को 1.5 सेकंड में हटाने का सुरक्षित कोड
-setTimeout(() => {
-  const sp = $("splash");
-  if (sp) { sp.style.opacity = "0"; setTimeout(() => sp.remove(), 500); }
-}, 1500);
-
-const firebaseConfig = // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBu3xQdl8cR-J15jXwuejCwC1ZqCxTcr-Q",
-  authDomain: "z-social-bc913.firebaseapp.com",
-  projectId: "z-social-bc913",
-  storageBucket: "z-social-bc913.firebasestorage.app",
-  messagingSenderId: "1032502520312",
-  appId: "1:1032502520312:web:8e239fdd739eebbb2e8e0d",
-  measurementId: "G-BVNEE4RQYC"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-
-const CLOUD_NAME = "jczu2hbq";
-const UPLOAD_PRESET = "z_social";
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-let isSignup = false, currentUser = null, isAdmin = false;
-
-$("authToggle").onclick = () => {
-  isSignup = !isSignup;
-  $("authName").classList.toggle("hidden", !isSignup);
-  $("authSubmit").textContent = isSignup ? "अकाउंट बनाएं (Sign Up)" : "Login करें";
-  $("authToggle").textContent = isSignup ? "पहले से अकाउंट है? Login करें" : "नया अकाउंट बनाएं (Sign Up)";
-};
-
-$("authSubmit").onclick = async () => {
-  const email = $("authEmail").value.trim();
-  const pass = $("authPass").value.trim();
-  const name = $("authName").value.trim() || email.split("@")[0];
-  if (!email || pass.length < 6) return alert("सही ईमेल और कम से कम 6 अंकों का पासवर्ड डालें");
-  try {
-    if (isSignup) {
-      const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      await updateProfile(cred.user, { displayName: name });
-    } else {
-      await signInWithEmailAndPassword(auth, email, pass);
-    }
-  } catch (e) { alert("Error: " + e.message); }
-};
-
-$("logoutBtn").onclick = () => signOut(auth);
-
-onAuthStateChanged(auth, user => {
-  currentUser = user;
-  $("authView").classList.toggle("hidden", !!user);
-  $("appView").classList.toggle("hidden", !user);
-  $("bottomNav").classList.toggle("hidden", !user);
-  $("logoutBtn").classList.toggle("hidden", !user);
-  if (user) {
-    const uname = user.displayName || user.email.split("@")[0];
-    $("profName").innerHTML = `${uname} <span class="badge">✔</span>`;
-    $("profEmail").textContent = user.email;
-    $("profAv").textContent = uname[0].toUpperCase();
-    loadFeed(); loadStories(); loadChat();
-  }
-});
-
-async function uploadToCloudinary(file) {
-  const fd = new FormData();
-  fd.append("file", file);
-  fd.append("upload_preset", UPLOAD_PRESET);
-  const res = await fetch(`https://cloudinary.com{CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
-  const data = await res.json();
-  if (!data.secure_url) throw new Error("Upload failed");
-  return { url: data.secure_url, type: data.resource_type };
-}
-
-$("postMedia").onchange = e => {
-  $("fileName").textContent = e.target.files[0] ? e.target.files[0].name : "";
-};
-
-$("publishBtn").onclick = async () => {
-  const text = $("postText").value.trim();
-  const file = $("postMedia").files[0];
-  if (!text && !file) return alert("कुछ लिखें या फोटो/वीडियो चुनें");
-  $("publishBtn").disabled = true; $("publishBtn").textContent = "Uploading...";
-  try {
-    let mediaUrl = "", mediaType = "";
-    if (file) {
-      const up = await uploadToCloudinary(file);
-      mediaUrl = up.url; mediaType = up.type;
-    }
-    await addDoc(collection(db, "posts"), {
-      uid: currentUser.uid,
-      author: currentUser.displayName || currentUser.email.split("@")[0],
-      text, mediaUrl, mediaType,
-      likes: [], comments: [],
-      createdAt: serverTimestamp()
-    });
-    $("postText").value = ""; $("postMedia").value = ""; $("fileName").textContent = "";
-  } catch (e) { alert("Post Error: " + e.message); }
-  $("publishBtn").disabled = false; $("publishBtn").textContent = "Post करें";
-};
-
-function loadFeed() {
-  const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
-  onSnapshot(q, snap => {
-    let html = "", myCount = 0;
-    snap.forEach(d => {
-      const p = d.data(), id = d.id;
-      if (p.uid === currentUser.uid) myCount++;
-      const isLiked = (p.likes || []).includes(currentUser.uid);
-      const mediaHtml = p.mediaUrl ? (p.mediaType === "video"
-        ? `<video src="${p.mediaUrl}" controls class="post-img"></video>`
-        : `<img src="${p.mediaUrl}" class="post-img" loading="lazy">`) : "";
-      const cmts = (p.comments || []).map(c => `<div class="cmt-item"><b>${c.user}:</b> ${c.msg}</div>`).join("");
-      const delBtn = (p.uid === currentUser.uid || isAdmin) ? `<button onclick="delPost('${id}')" style="background:none;border:none;color:#f43f5e;cursor:pointer">🗑️</button>` : "";
-      html += `<div class="card">
-        <div class="post-hd">
-          <div class="u-info">
-            <div class="av">${(p.author || "Z")[0].toUpperCase()}</div>
-            <div><b>${p.author}</b><span class="badge">✔</span><div style="font-size:11px;color:var(--sub)">Z Network</div></div>
-          </div>
-          ${delBtn}
+    <section id="appView" class="hidden">
+      <section id="tabHome">
+        <div class="card"><div class="row between"><div><h2 style="margin:0">Stories</h2><div class="muted">24 घंटे तक दिखाई देंगी</div></div><button id="addStoryBtn" class="primary">＋ Story</button></div><div id="storiesList" class="stories" style="margin-top:12px"><div class="muted">Stories लोड हो रही हैं…</div></div></div>
+        <div class="card">
+          <div class="row"><div class="avatar" id="composerAvatar">Z</div><div><b id="composerName">आपकी पोस्ट</b><div class="muted">कुछ नया साझा करें</div></div></div>
+          <textarea id="postText" class="field" rows="3" placeholder="आपके मन में क्या है?"></textarea>
+          <div class="row between"><label class="pill" for="postMedia">📷 फोटो / वीडियो चुनें</label><span id="fileName" class="muted grow" style="text-align:right"></span><input id="postMedia" type="file" accept="image/*,video/*" class="hidden"></div>
+          <button id="publishBtn" class="primary" style="width:100%;margin-top:12px">Post करें</button>
         </div>
-        <div style="font-size:15px;line-height:1.45;white-space:pre-wrap">${p.text || ""}</div>
-        ${mediaHtml}
-        <div class="actions">
-          <button class="act-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${id}',${isLiked})">❤️ ${(p.likes || []).length}</button>
-          <button class="act-btn" onclick="addComment('${id}')">💬 ${(p.comments || []).length}</button>
-          <button class="act-btn" onclick="sharePost('${(p.text || '').replace(/'/g, '')}')">↗️ Share</button>
-        </div>
-        ${cmts ? `<div class="cmt-box">${cmts}</div>` : ""}
-      </div>`;
+        <div id="feedList"><div class="empty">पोस्ट लोड हो रही हैं…</div></div>
+      </section>
+
+      <section id="tabChat" class="hidden">
+        <div class="card"><h2>💬 Global Chat</h2><p class="muted">यह चैट इस ऐप के सभी signed-in users को दिखाई दे सकती है। निजी जानकारी साझा न करें।</p><div id="chatBox" class="chatbox"></div><div class="row" style="margin-top:10px"><input id="chatInput" class="field grow" placeholder="मैसेज लिखें…" maxlength="1000"><button id="sendChatBtn" class="primary">Send</button></div></div>
+      </section>
+
+      <section id="tabProfile" class="hidden">
+        <div class="card"><div class="row"><div class="avatar" id="profAv">Z</div><div class="grow"><h2 id="profName" style="margin:0">Profile</h2><div id="profEmail" class="muted"></div></div></div><div class="row" style="margin-top:18px"><div class="card grow" style="margin:0;text-align:center"><b id="statPosts">0</b><div class="muted">आपकी पोस्ट</div></div><div class="card grow" style="margin:0;text-align:center"><b>Z</b><div class="muted">Network</div></div></div></div>
+        <div class="card"><h2>Account</h2><p class="muted">आपका अकाउंट Firebase Authentication से जुड़ा है।</p><button id="profileLogoutBtn" class="pill">Logout करें</button></div>
+        <div class="card"><h2>Admin / सुरक्षा जानकारी</h2><div class="notice">Admin अधिकार केवल इस पेज पर पासकोड छिपाने से सुरक्षित नहीं होते। वास्तविक Admin नियंत्रण Firebase Authentication और Firestore Security Rules में सर्वर-साइड लागू करें। नीचे दिया गया ऐप सभी उपयोगकर्ताओं को Admin अधिकार नहीं देता।</div></div>
+      </section>
+    </section>
+    <p class="muted" style="text-align:center;padding:8px">Z Social • Share responsibly</p>
+  </main>
+
+  <nav id="bottomNav" class="bottom hidden">
+    <button class="nav active" data-tab="Home">⌂ Home</button><button class="nav" data-tab="Chat">💬 Chat</button><button class="nav" data-tab="Profile">👤 Profile</button>
+  </nav>
+
+  <div id="storyModal" class="modal"><div class="modal-card"><div class="row between"><b id="stModalUser">Story</b><button id="closeStory" class="pill">✕</button></div><img id="stModalImg" class="story-view" alt="Story"><p id="stModalTxt" class="post-text"></p></div></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp, where, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // ===== FIREBASE CONFIG: अपने Firebase project की Web App settings यहाँ रखें =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyBu3xQdl8cR-J15jXwuejCwC1ZqCxTcr-Q",
+      authDomain: "z-social-bc913.firebaseapp.com",
+      projectId: "z-social-bc913",
+      storageBucket: "z-social-bc913.firebasestorage.app",
+      messagingSenderId: "1032502520312",
+      appId: "1:1032502520312:web:8e239fdd739eebbb2e8e0d",
+      measurementId: "G-BVNEE4RQYC"
+    };
+
+    // ===== CLOUDINARY SETTINGS: आपके Cloudinary account की जानकारी =====
+    const CLOUD_NAME = "jczu2hbq";
+    const UPLOAD_PRESET = "z_social";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+
+    let currentUser = null, isSignup = false;
+    let feedUnsub = null, storiesUnsub = null, chatUnsub = null;
+    let deferredPrompt = null;
+
+    const safeText = value => String(value ?? "");
+    const escapeHTML = value => safeText(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const displayName = user => user?.displayName || user?.email?.split("@")[0] || "Z User";
+    const showError = (id, message) => { if ($(id)) $(id).textContent = message || ""; };
+
+    setTimeout(() => { const sp = $("splash"); if (sp) { sp.style.opacity = "0"; setTimeout(() => sp.remove(), 500); } }, 1500);
+
+    $("authToggle").addEventListener("click", () => {
+      isSignup = !isSignup;
+      $("authNameWrap").classList.toggle("hidden", !isSignup);
+      $("authSubmit").textContent = isSignup ? "अकाउंट बनाएं (Sign Up)" : "Login करें";
+      $("authToggle").textContent = isSignup ? "पहले से अकाउंट है? Login करें" : "नया अकाउंट बनाएं (Sign Up)";
+      $("authPass").autocomplete = isSignup ? "new-password" : "current-password";
+      showError("authError", "");
     });
-    $("feedList").innerHTML = html || `<div class="card" style="text-align:center;color:var(--sub)">अभी कोई पोस्ट नहीं है। पहली पोस्ट करें!</div>`;
-    $("statPosts").textContent = myCount;
-  });
-}
 
-window.toggleLike = async (id, liked) => {
-  await updateDoc(doc(db, "posts", id), { likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
-};
-window.addComment = async id => {
-  const msg = prompt("अपना कमेंट लिखें:");
-  if (!msg) return;
-  await updateDoc(doc(db, "posts", id), { comments: arrayUnion({ user: currentUser.displayName || "User", msg }) });
-};
-window.delPost = async id => { if (confirm("यह पोस्ट डिलीट करें?")) await deleteDoc(doc(db, "posts", id)); };
-window.sharePost = txt => {
-  if (navigator.share) navigator.share({ title: "Z Social", text: txt, url: location.href });
-  else { navigator.clipboard.writeText(location.href); alert("लिंक कॉपी हो गया!"); }
-};
+    $("authSubmit").addEventListener("click", async () => {
+      const email = $("authEmail").value.trim();
+      const pass = $("authPass").value;
+      const name = $("authName").value.trim() || email.split("@")[0];
+      if (!email || pass.length < 6) { showError("authError", "सही ईमेल और कम से कम 6 अक्षर का पासवर्ड डालें।"); return; }
+      $("authSubmit").disabled = true; showError("authError", "");
+      try {
+        if (isSignup) {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) { showError("authError", err.message || "Login में समस्या आई।"); }
+      finally { $("authSubmit").disabled = false; }
+    });
 
-$("addStoryBtn").onclick = () => {
-  const inp = document.createElement("input");
-  inp.type = "file"; inp.accept = "image/*";
-  inp.onchange = async e => {
-    const file = e.target.files[0]; if (!file) return;
-    const caption = prompt("स्टोरी के लिए छोटा कैप्शन लिखें:") || "";
-    try {
-      const up = await uploadToCloudinary(file);
-      await addDoc(collection(db, "stories"), {
-        author: currentUser.displayName || "User",
-        img: up.url, caption, expiresAt: Date.now() + 86400000
-      });
-    } catch (err) { alert("Story error: " + err.message); }
-  };
-  inp.click();
-};
+    async function logout() { try { await signOut(auth); } catch (err) { alert("Logout error: " + err.message); } }
+    $("logoutBtn").addEventListener("click", logout);
+    $("profileLogoutBtn").addEventListener("click", logout);
 
-function loadStories() {
-  onSnapshot(collection(db, "stories"), snap => {
-    let html = "";
-    snap.forEach(d => {
-      const s = d.data();
-      if (s.expiresAt > Date.now()) {
-        html += `<div class="st-item" onclick="openStory('${s.author}','${s.img}','${(s.caption||'').replace(/'/g,'')}')">
-          <div class="st-ring"><img src="${s.img}"></div>
-          <div class="st-name">${s.author}</div>
-        </div>`;
+    onAuthStateChanged(auth, user => {
+      currentUser = user;
+      $("authView").classList.toggle("hidden", !!user);
+      $("appView").classList.toggle("hidden", !user);
+      $("bottomNav").classList.toggle("hidden", !user);
+      $("logoutBtn").classList.toggle("hidden", !user);
+      if (feedUnsub) feedUnsub(); if (storiesUnsub) storiesUnsub(); if (chatUnsub) chatUnsub();
+      if (user) {
+        const name = displayName(user);
+        $("profName").textContent = name + " ✔";
+        $("profEmail").textContent = user.email || "";
+        $("profAv").textContent = name.charAt(0).toUpperCase();
+        $("composerName").textContent = name;
+        $("composerAvatar").textContent = name.charAt(0).toUpperCase();
+        loadFeed(); loadStories(); loadChat();
       }
     });
-    $("storiesList").innerHTML = html || `<span style="font-size:12px;color:var(--sub)">+ Add Story दबाकर पहली स्टोरी लगाएं</span>`;
-  });
-}
 
-window.openStory = (u, img, cap) => {
-  $("stModalUser").textContent = u; $("stModalImg").src = img; $("stModalTxt").textContent = cap;
-  $("storyModal").classList.add("open");
-};
+    async function uploadToCloudinary(file) {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("upload_preset", UPLOAD_PRESET);
+      const endpoint = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`;
+      const response = await fetch(endpoint, { method: "POST", body: form });
+      const data = await response.json();
+      if (!response.ok || !data.secure_url) throw new Error(data.error?.message || "Cloudinary upload failed");
+      return { url: data.secure_url, type: data.resource_type };
+    }
 
-$("sendChatBtn").onclick = async () => {
-  const msg = $("chatInput").value.trim(); if (!msg) return;
-  $("chatInput").value = "";
-  await addDoc(collection(db, "chats"), {
-    user: currentUser.displayName || "User", msg, createdAt: serverTimestamp()
-  });
-};
-
-function loadChat() {
-  const q = query(collection(db, "chats"), orderBy("createdAt", "asc"));
-  onSnapshot(q, snap => {
-    let html = "";
-    snap.forEach(d => {
-      const c = d.data();
-      html += `<div style="margin-bottom:8px;padding:7px 10px;background:#0d1326;border-radius:10px;border:1px solid var(--bdr)">
-        <b style="color:#38bdf8;font-size:12px">${c.user} ✔</b>
-        <div style="font-size:14px;margin-top:2px">${c.msg}</div>
-      </div>`;
+    $("postMedia").addEventListener("change", event => {
+      const file = event.target.files?.[0];
+      $("fileName").textContent = file ? file.name : "";
     });
-    $("chatBox").innerHTML = html;
-    $("chatBox").scrollTop = $("chatBox").scrollHeight;
-  });
-}
 
-$("adminUnlockBtn").onclick = () => {
-  const saved = localStorage.getItem("z_admin_pass");
-  const val = $("adminPassInput").value.trim();
-  if (!val) return;
-  if (!saved) { localStorage.setItem("z_admin_pass", val); isAdmin = true; alert("नया Admin Passcode सेट हो गया!"); }
-  else if (val === saved) { isAdmin = true; alert("Admin Mode चालू हो गया!"); }
-  else alert("गलत पासवर्ड!");
-  loadFeed();
-};
+    $("publishBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const text = $("postText").value.trim();
+      const file = $("postMedia").files?.[0];
+      if (!text && !file) { alert("कुछ लिखें या फोटो/वीडियो चुनें।"); return; }
+      $("publishBtn").disabled = true; $("publishBtn").textContent = "Uploading…";
+      try {
+        let mediaUrl = "", mediaType = "";
+        if (file) { const uploaded = await uploadToCloudinary(file); mediaUrl = uploaded.url; mediaType = uploaded.type; }
+        await addDoc(collection(db, "posts"), {
+          uid: currentUser.uid, author: displayName(currentUser), text, mediaUrl, mediaType,
+          likes: [], comments: [], createdAt: serverTimestamp()
+        });
+        $("postText").value = ""; $("postMedia").value = ""; $("fileName").textContent = "";
+      } catch (err) { alert("Post Error: " + err.message); }
+      finally { $("publishBtn").disabled = false; $("publishBtn").textContent = "Post करें"; }
+    });
 
-window.switchTab = (tab, btn) => {
-  ["Home", "Chat", "Profile"].forEach(t => $("tab" + t).classList.toggle("hidden", t !== tab));
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-};
+    function loadFeed() {
+      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      feedUnsub = onSnapshot(q, snap => {
+        let html = "", mine = 0;
+        snap.forEach(item => {
+          const p = item.data(), id = item.id;
+          if (p.uid === currentUser.uid) mine++;
+          const liked = (p.likes || []).includes(currentUser.uid);
+          const media = p.mediaUrl ? (p.mediaType === "video"
+            ? `<video src="${escapeHTML(p.mediaUrl)}" controls playsinline class="post-media"></video>`
+            : `<img src="${escapeHTML(p.mediaUrl)}" class="post-media" loading="lazy" alt="Post media">`) : "";
+          const comments = (p.comments || []).map(c => `<div class="comment"><b>${escapeHTML(c.user)}:</b> ${escapeHTML(c.msg)}</div>`).join("");
+          html += `<article class="card">
+            <div class="row between"><div class="row"><div class="avatar">${escapeHTML((p.author || "Z").charAt(0).toUpperCase())}</div><div><b>${escapeHTML(p.author || "Z User")} <span class="badge">✔</span></b><div class="muted">Z Network</div></div></div>
+            ${p.uid === currentUser.uid ? `<button class="pill delete-post" data-id="${escapeHTML(id)}" aria-label="Delete post">🗑</button>` : ""}</div>
+            ${p.text ? `<div class="post-text">${escapeHTML(p.text)}</div>` : ""}${media}
+            <div class="actions"><button class="act like-btn ${liked ? "liked" : ""}" data-id="${escapeHTML(id)}" data-liked="${liked}">❤️ ${(p.likes || []).length}</button><button class="act comment-btn" data-id="${escapeHTML(id)}">💬 ${(p.comments || []).length}</button><button class="act share-btn" data-id="${escapeHTML(id)}">↗ Share</button></div>
+            ${comments ? `<div>${comments}</div>` : ""}</article>`;
+        });
+        $("feedList").innerHTML = html || `<div class="card empty">अभी कोई पोस्ट नहीं है। पहली पोस्ट करें!</div>`;
+        $("statPosts").textContent = mine;
+      }, err => { $("feedList").innerHTML = `<div class="card notice">Feed error: ${escapeHTML(err.message)}</div>`; });
+    }
 
-let deferredPrompt;
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault(); deferredPrompt = e; $("installBtn").classList.remove("hidden");
-});
-$("installBtn").onclick = () => {
+    $("feedList").addEventListener("click", async event => {
+      const like = event.target.closest(".like-btn"), comment = event.target.closest(".comment-btn"), del = event.target.closest(".delete-post"), share = event.target.closest(".share-btn");
+      try {
+        if (like) {
+          const ref = doc(db, "posts", like.dataset.id);
+          await updateDoc(ref, { likes: like.dataset.liked === "true" ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+        } else if (comment) {
+          const msg = prompt("अपना कमेंट लिखें:");
+          if (msg?.trim()) await updateDoc(doc(db, "posts", comment.dataset.id), { comments: arrayUnion({ uid: currentUser.uid, user: displayName(currentUser), msg: msg.trim().slice(0,1000) }) });
+        } else if (del && confirm("यह पोस्ट डिलीट करें?")) {
+          await deleteDoc(doc(db, "posts", del.dataset.id));
+        } else if (share) {
+          const url = location.href;
+          if (navigator.share) await navigator.share({ title: "Z Social", url });
+          else { await navigator.clipboard.writeText(url); alert("लिंक कॉपी हो गया।"); }
+        }
+      } catch (err) { alert("Action error: " + err.message); }
+    });
+
+    $("addStoryBtn").addEventListener("click", () => {
+      const input = document.createElement("input"); input.type = "file"; input.accept = "image/*";
+      input.onchange = async () => {
+        const file = input.files?.[0]; if (!file || !currentUser) return;
+        const caption = prompt("स्टोरी के लिए छोटा कैप्शन लिखें:") || "";
+        try {
+          const uploaded = await uploadToCloudinary(file);
+          await addDoc(collection(db, "stories"), { uid: currentUser.uid, author: displayName(currentUser), img: uploaded.url, caption: caption.slice(0,300), expiresAt: Date.now() + 86400000,
+             } catch (err) { alert("Story error: " + err.message); } }; input.click(); }); function loadStories() { storiesUnsub = onSnapshot(collection(db, "stories"), snap => { const now = Date.now(); let html = ""; snap.forEach(item => { const s = item.data(); if (Number(s.expiresAt) > now) html += `
+Story
+${escapeHTML(s.author || "User")}
+`; }); $("storiesList").innerHTML = html || `+ Add Story दबाकर पहली स्टोरी लगाएं`; }, err => { $("storiesList").textContent = "Stories error: " + err.message; }); } $("storiesList").addEventListener("click", event => { const item = event.target.closest(".story-item"); if (!item) return; $("stModalUser").textContent = item.dataset.user; $("stModalImg").src = item.dataset.img; $("stModalTxt").textContent = item.dataset.caption; $("storyModal").classList.add("open"); }); $("closeStory").addEventListener("click", () => $("storyModal").classList.remove("open")); $("storyModal").addEventListener("click", e => { if (e.target === $("storyModal")) $("storyModal").classList.remove("open"); }); $("sendChatBtn").addEventListener("click", sendChat); $("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); }); async function sendChat() { const msg = $("chatInput").value.trim(); if (!msg || !currentUser) return; $("sendChatBtn").disabled = true; try { await addDoc(collection(db, "chats"), { uid: currentUser.uid, user: displayName(currentUser), msg: msg.slice(0,1000), createdAt: serverTimestamp() }); $("chatInput").value = ""; } catch (err) { alert("Chat error: " + err.message); } finally { $("sendChatBtn").disabled = false; } } function loadChat() { const q = query(collection(db, "chats"), orderBy("createdAt", "asc")); chatUnsub = onSnapshot(q, snap => { let html = ""; snap.forEach(item => { const c = item.data(); html += `
+${escapeHTML(c.user || "User")}
+${escapeHTML(c.msg)}
+`; }); $("chatBox").innerHTML = html || `
+अभी कोई मैसेज नहीं है।
+`; $("chatBox").scrollTop = $("chatBox").scrollHeight; }, err => { $("chatBox").textContent = "Chat error: " + err.message; }); } document.querySelectorAll(".nav").forEach(button => button.addEventListener("click", () => { const tab = button.dataset.tab; ["Home","Chat","Profile"].forEach(name => $("tab" + name).classList.toggle("hidden", name !== tab)); document.querySelectorAll(".nav").forEach(b => b.classList.toggle("active", b === button)); })); window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); deferredPrompt = event; $("installBtn").classList.remove("hidden"); }); $("installBtn").addEventListener("click", async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $("installBtn").classList.add("hidden"); }); if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed:", err))); }                                       
