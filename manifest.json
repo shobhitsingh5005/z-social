@@ -1,0 +1,15 @@
+{
+  "name": "Z — Global Social Network",
+  "short_name": "Z",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23050811'/><path d='M15 20H85L68 35H45L82 65L20 82L42 52H18L35 35H15V20Z' fill='%23ffffff'/><path d='M68 20L92 26L74 36L68 20Z' fill='%2338bdf8'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
