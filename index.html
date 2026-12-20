@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050811">
+<title>Z — Global Social Network</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#050811;--card:#0d1326;--txt:#f8fafc;--sub:#94a3b8;--acc:#3b82f6;--gold:#f59e0b;--bdr:#1e293b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);padding-bottom:75px;overflow-x:hidden}
+header{position:sticky;top:0;z-index:50;background:rgba(5,8,17,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bdr);padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:1px}
+.logo-box{width:40px;height:40px;border-radius:11px;background:radial-gradient(circle at top,#1e3a8a,#050811);border:1.5px solid #38bdf8;display:grid;place-items:center;box-shadow:0 0 15px rgba(56,189,248,.45)}
+.btn{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:600;cursor:pointer;font-size:14px;transition:.2s}
+.btn:active{transform:scale(.96)}
+.btn-out{background:transparent;border:1px solid var(--bdr);color:var(--txt)}
+.wrap{max-width:600px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:14px;margin-bottom:14px}
+input,textarea{width:100%;background:#070b19;border:1px solid var(--bdr);color:var(--txt);padding:11px;border-radius:10px;margin-bottom:10px;font-size:14px;outline:none}
+input:focus,textarea:focus{border-color:#38bdf8}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.st-item{min-width:68px;text-align:center;cursor:pointer}
+.st-ring{width:62px;height:62px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#38bdf8,#818cf8,#f59e0b);margin:0 auto 4px}
+.st-ring img,.st-av{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#1e293b;display:grid;place-items:center;font-weight:700;font-size:20px;border:2px solid var(--bg)}
+.st-name{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.u-info{display:flex;align-items:center;gap:10px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#0ea5e9);display:grid;place-items:center;font-weight:700;font-size:16px;object-fit:cover}
+.badge{color:#38bdf8;font-size:14px;margin-left:3px}
+.post-img{width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin:8px 0;background:#070b19}
+.actions{display:flex;gap:18px;padding-top:8px;border-top:1px solid var(--bdr);margin-top:8px;color:var(--sub);font-size:14px}
+.act-btn{background:none;border:none;color:inherit;display:flex;align-items:center;gap:5px;cursor:pointer;font-size:14px}
+.liked{color:#f43f5e;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(5,8,17,.95);backdrop-filter:blur(12px);border-top:1px solid var(--bdr);display:flex;justify-content:space-around;padding:10px 0;z-index:50}
+.nav-btn{background:none;border:none;color:var(--sub);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.nav-btn.active{color:#38bdf8;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.hidden{display:none!important}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(56,189,248,.15);color:#38bdf8}
+.cmt-box{margin-top:10px;padding-top:8px;border-top:1px dashed var(--bdr);font-size:13px}
+.cmt-item{padding:4px 0;color:#cbd5e1}
+.splash{position:fixed;inset:0;background:#050811;z-index:999;display:grid;place-items:center;transition:opacity .5s}
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN (FALCON Z LOGO) -->
+<div id="splash" class="splash">
+  <div style="text-align:center">
+    <div class="logo-box" style="width:96px;height:96px;border-radius:24px;margin:0 auto 14px;box-shadow:0 0 35px rgba(56,189,248,.6)">
+      <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+        <path d="M15 20H85L68 35H45L82 65L20 82L42 52H18L35 35H15V20Z" fill="#fff"/>
+        <path d="M68 20L92 26L74 36L68 20Z" fill="#38bdf8"/>
+        <circle cx="71" cy="26" r="2.2" fill="#050811"/>
+      </svg>
+    </div>
+    <h1 style="letter-spacing:4px;font-size:28px;color:#fff">Z</h1>
+    <p style="color:#38bdf8;font-size:11px;letter-spacing:2px;margin-top:4px">GLOBAL NETWORK</p>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="logo-box">
+      <svg width="26" height="26" viewBox="0 0 100 100" fill="none">
+        <path d="M15 20H85L68 35H45L82 65L20 82L42 52H18L35 35H15V20Z" fill="#fff"/>
+        <path d="M68 20L92 26L74 36L68 20Z" fill="#38bdf8"/>
+      </svg>
+    </div>
+    <span>Z</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="installBtn" class="btn btn-out hidden" style="padding:6px 10px;font-size:12px">📲 Install App</button>
+    <button id="logoutBtn" class="btn btn-out hidden" style="padding:6px 10px;font-size:12px">Logout</button>
+  </div>
+</header>
+
+<div id="authView" class="wrap" style="margin-top:24px">
+  <div class="card" style="text-align:center;padding:24px 18px">
+    <div class="logo-box" style="width:74px;height:74px;margin:0 auto 14px;border-radius:20px">
+      <svg width="48" height="48" viewBox="0 0 100 100" fill="none">
+        <path d="M15 20H85L68 35H45L82 65L20 82L42 52H18L35 35H15V20Z" fill="#fff"/>
+        <path d="M68 20L92 26L74 36L68 20Z" fill="#38bdf8"/>
+      </svg>
+    </div>
+    <h2 style="margin-bottom:4px">Welcome to Z</h2>
+    <p style="color:var(--sub);font-size:13px;margin-bottom:18px">Next-Gen Social Media Platform</p>
+    <input id="authName" placeholder="पूरा नाम (नए अकाउंट के लिए)" class="hidden">
+    <input id="authEmail" type="email" placeholder="ईमेल (Email)">
+    <input id="authPass" type="password" placeholder="पासवर्ड (कम से कम 6 अंक)">
+    <button id="authSubmit" class="btn" style="width:100%;margin-bottom:10px">Login करें</button>
+    <p id="authToggle" style="color:#38bdf8;font-size:13px;cursor:pointer">नया अकाउंट बनाएं (Sign Up)</p>
+  </div>
+</div>
+
+<div id="appView" class="wrap hidden">
+  <div id="tabHome">
+    <div class="card" style="padding:10px 12px">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:6px;display:flex;justify-content:space-between">
+        <span>24h Stories</span>
+        <span id="addStoryBtn" style="color:#38bdf8;cursor:pointer;font-weight:600">+ Add Story</span>
+      </div>
+      <div id="storiesList" class="stories"></div>
+    </div>
+
+    <div class="card">
+      <textarea id="postText" rows="2" placeholder="अपने विचार, शायरी या अपडेट लिखें..."></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <label class="btn btn-out" style="font-size:13px;padding:7px 12px">
+          📷 Photo/Video
+          <input id="postMedia" type="file" accept="image/*,video/*" hidden>
+        </label>
+        <span id="fileName" style="font-size:11px;color:var(--sub);flex:1;overflow:hidden;text-overflow:ellipsis"></span>
+        <button id="publishBtn" class="btn">Post करें</button>
+      </div>
+    </div>
+
+    <div id="feedList"></div>
+  </div>
+
+  <div id="tabChat" class="hidden">
+    <div class="card">
+      <h3 style="margin-bottom:10px">💬 Global Community Chat</h3>
+      <div id="chatBox" style="height:340px;overflow-y:auto;background:#070b19;border-radius:12px;padding:10px;margin-bottom:10px;border:1px solid var(--bdr)"></div>
+      <div style="display:flex;gap:8px">
+        <input id="chatInput" placeholder="मैसेज लिखें..." style="margin:0">
+        <button id="sendChatBtn" class="btn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tabProfile" class="hidden">
+    <div class="card" style="text-align:center">
+      <div id="profAv" class="av" style="width:74px;height:74px;font-size:28px;margin:0 auto 10px">Z</div>
+      <h3 id="profName">User <span class="badge">✔</span></h3>
+      <p id="profEmail" style="color:var(--sub);font-size:13px;margin:4px 0 10px"></p>
+      <span class="tag">Z Official Member</span>
+      <div style="display:flex;justify-content:space-around;margin-top:16px;padding-top:12px;border-top:1px solid var(--bdr)">
+        <div><b id="statPosts">0</b><div style="font-size:12px;color:var(--sub)">Posts</div></div>
+        <div><b>Verified</b><div style="font-size:12px;color:var(--sub)">Status</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:8px">👑 Founder / Admin Controls</h4>
+      <p style="font-size:12px;color:var(--sub);margin-bottom:10px">गलत पोस्ट हटाने या एडमिन मोड चालू करने के लिए पासवर्ड डालें।</p>
+      <div style="display:flex;gap:8px">
+        <input id="adminPassInput" type="password" placeholder="Admin Passcode सेट/दर्ज करें" style="margin:0">
+        <button id="adminUnlockBtn" class="btn btn-out">Unlock</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="storyModal" class="modal" onclick="this.classList.remove('open')">
+  <div class="card" style="max-width:400px;width:100%;text-align:center" onclick="event.stopPropagation()">
+    <h4 id="stModalUser" style="margin-bottom:8px"></h4>
+    <img id="stModalImg" style="width:100%;border-radius:12px;max-height:65vh;object-fit:contain">
+    <p id="stModalTxt" style="margin-top:8px;font-size:14px"></p>
+    <button class="btn" style="margin-top:12px;width:100%" onclick="document.getElementById('storyModal').classList.remove('open')">Close</button>
+  </div>
+</div>
+<nav id="bottomNav" class="hidden">
+  <button class="nav-btn active" onclick="switchTab('Home',this)">🏠<span>Home</span></button>
+  <button class="nav-btn" onclick="switchTab('Chat',this)">💬<span>Chat</span></button>
+  <button class="nav-btn" onclick="switchTab('Profile',this)">👤<span>Profile</span></button>
+</nav>
+
+<script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://gstatic.com";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://gstatic.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA53cB42J9c_yN5X4h8S7a6G1d2F3g4H5j",
+  authDomain: "https://firebaseapp.com",
+  projectId: "z-social-4b99b",
+  storageBucket: "z-social-4b99b.firebasestorage.app",
+  messagingSenderId: "391790364784",
+  appId: "1:391790364784:web:a1b2c3d4e5f6g7h8i9j0"
+};
+
+const CLOUD_NAME = "jczu2hbq";
+const UPLOAD_PRESET = "z_social";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let isSignup = false, currentUser = null, isAdmin = false;
+const $ = id => document.getElementById(id);
+
+setTimeout(() => {
+  const sp = $("splash");
+  if (sp) { sp.style.opacity = "0"; setTimeout(() => sp.remove(), 500); }
+}, 1400);
+
+$("authToggle").onclick = () => {
+  isSignup = !isSignup;
+  $("authName").classList.toggle("hidden", !isSignup);
+  $("authSubmit").textContent = isSignup ? "अकाउंट बनाएं (Sign Up)" : "Login करें";
+  $("authToggle").textContent = isSignup ? "पहले से अकाउंट है? Login करें" : "नया अकाउंट बनाएं (Sign Up)";
+};
+
+$("authSubmit").onclick = async () => {
+  const email = $("authEmail").value.trim();
+  const pass = $("authPass").value.trim();
+  const name = $("authName").value.trim() || email.split("@")[0];
+  if (!email || pass.length < 6) return alert("सही ईमेल और कम से कम 6 अंकों का पासवर्ड डालें");
+  try {
+    if (isSignup) {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+  } catch (e) { alert("Error: " + e.message); }
+};
+
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  $("authView").classList.toggle("hidden", !!user);
+  $("appView").classList.toggle("hidden", !user);
+  $("bottomNav").classList.toggle("hidden", !user);
+  $("logoutBtn").classList.toggle("hidden", !user);
+  if (user) {
+    const uname = user.displayName || user.email.split("@")[0];
+    $("profName").innerHTML = `${uname} <span class="badge">✔</span>`;
+    $("profEmail").textContent = user.email;
+    $("profAv").textContent = uname[0].toUpperCase();
+    loadFeed(); loadStories(); loadChat();
+  }
+});
+
+async function uploadToCloudinary(file) {
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("upload_preset", UPLOAD_PRESET);
+  const res = await fetch(`https://cloudinary.com{CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
+  const data = await res.json();
+  if (!data.secure_url) throw new Error("Upload failed");
+  return { url: data.secure_url, type: data.resource_type };
+}
+
+$("postMedia").onchange = e => {
+  $("fileName").textContent = e.target.files[0] ? e.target.files[0].name : "";
+};
+
+$("publishBtn").onclick = async () => {
+  const text = $("postText").value.trim();
+  const file = $("postMedia").files[0];
+  if (!text && !file) return alert("कुछ लिखें या फोटो/वीडियो चुनें");
+  $("publishBtn").disabled = true; $("publishBtn").textContent = "Uploading...";
+  try {
+    let mediaUrl = "", mediaType = "";
+    if (file) {
+      const up = await uploadToCloudinary(file);
+      mediaUrl = up.url; mediaType = up.type;
+    }
+    await addDoc(collection(db, "posts"), {
+      uid: currentUser.uid,
+      author: currentUser.displayName || currentUser.email.split("@")[0],
+      text, mediaUrl, mediaType,
+      likes: [], comments: [],
+      createdAt: serverTimestamp()
+    });
+    $("postText").value = ""; $("postMedia").value = ""; $("fileName").textContent = "";
+  } catch (e) { alert("Post Error: " + e.message); }
+  $("publishBtn").disabled = false; $("publishBtn").textContent = "Post करें";
+};
+function loadFeed() {
+  const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+  onSnapshot(q, snap => {
+    let html = "", myCount = 0;
+    snap.forEach(d => {
+      const p = d.data(), id = d.id;
+      if (p.uid === currentUser.uid) myCount++;
+      const isLiked = (p.likes || []).includes(currentUser.uid);
+      const mediaHtml = p.mediaUrl ? (p.mediaType === "video"
+        ? `<video src="${p.mediaUrl}" controls class="post-img"></video>`
+        : `<img src="${p.mediaUrl}" class="post-img" loading="lazy">`) : "";
+      const cmts = (p.comments || []).map(c => `<div class="cmt-item"><b>${c.user}:</b> ${c.msg}</div>`).join("");
+      const delBtn = (p.uid === currentUser.uid || isAdmin) ? `<button onclick="delPost('${id}')" style="background:none;border:none;color:#f43f5e;cursor:pointer">🗑️</button>` : "";
+      html += `<div class="card">
+        <div class="post-hd">
+          <div class="u-info">
+            <div class="av">${(p.author || "Z")[0].toUpperCase()}</div>
+            <div><b>${p.author}</b><span class="badge">✔</span><div style="font-size:11px;color:var(--sub)">Z Network</div></div>
+          </div>
+          ${delBtn}
+        </div>
+        <div style="font-size:15px;line-height:1.45;white-space:pre-wrap">${p.text || ""}</div>
+        ${mediaHtml}
+        <div class="actions">
+          <button class="act-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${id}',${isLiked})">❤️ ${(p.likes || []).length}</button>
+          <button class="act-btn" onclick="addComment('${id}')">💬 ${(p.comments || []).length}</button>
+          <button class="act-btn" onclick="sharePost('${(p.text || '').replace(/'/g, '')}')">↗️ Share</button>
+        </div>
+        ${cmts ? `<div class="cmt-box">${cmts}</div>` : ""}
+      </div>`;
+    });
+    $("feedList").innerHTML = html || `<div class="card" style="text-align:center;color:var(--sub)">अभी कोई पोस्ट नहीं है। पहली पोस्ट करें!</div>`;
+    $("statPosts").textContent = myCount;
+  });
+}
+
+window.toggleLike = async (id, liked) => {
+  await updateDoc(doc(db, "posts", id), { likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid) });
+};
+window.addComment = async id => {
+  const msg = prompt("अपना कमेंट लिखें:");
+  if (!msg) return;
+  await updateDoc(doc(db, "posts", id), { comments: arrayUnion({ user: currentUser.displayName || "User", msg }) });
+};
+window.delPost = async id => { if (confirm("यह पोस्ट डिलीट करें?")) await deleteDoc(doc(db, "posts", id)); };
+window.sharePost = txt => {
+  if (navigator.share) navigator.share({ title: "Z Social", text: txt, url: location.href });
+  else { navigator.clipboard.writeText(location.href); alert("लिंक कॉपी हो गया!"); }
+};
+$("addStoryBtn").onclick = () => {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const caption = prompt("स्टोरी के लिए छोटा कैप्शन लिखें:") || "";
+    try {
+      const up = await uploadToCloudinary(file);
+      await addDoc(collection(db, "stories"), {
+        author: currentUser.displayName || "User",
+        img: up.url, caption, expiresAt: Date.now() + 86400000
+      });
+    } catch (err) { alert("Story error: " + err.message); }
+  };
+  inp.click();
+};
+
+function loadStories() {
+  onSnapshot(collection(db, "stories"), snap => {
+    let html = "";
+    snap.forEach(d => {
+      const s = d.data();
+      if (s.expiresAt > Date.now()) {
+        html += `<div class="st-item" onclick="openStory('${s.author}','${s.img}','${(s.caption||'').replace(/'/g,'')}')">
+          <div class="st-ring"><img src="${s.img}"></div>
+          <div class="st-name">${s.author}</div>
+        </div>`;
+      }
+    });
+    $("storiesList").innerHTML = html || `<span style="font-size:12px;color:var(--sub)">+ Add Story दबाकर पहली स्टोरी लगाएं</span>`;
+  });
+}
+
+window.openStory = (u, img, cap) => {
+  $("stModalUser").textContent = u; $("stModalImg").src = img; $("stModalTxt").textContent = cap;
+  $("storyModal").classList.add("open");
+};
+
+$("sendChatBtn").onclick = async () => {
+  const msg = $("chatInput").value.trim(); if (!msg) return;
+  $("chatInput").value = "";
+  await addDoc(collection(db, "chats"), {
+    user: currentUser.displayName || "User", msg, createdAt: serverTimestamp()
+  });
+};
+
+function loadChat() {
+  const q = query(collection(db, "chats"), orderBy("createdAt", "asc"));
+  onSnapshot(q, snap => {
+    let html = "";
+    snap.forEach(d => {
+      const c = d.data();
+      html += `<div style="margin-bottom:8px;padding:7px 10px;background:#0d1326;border-radius:10px;border:1px solid var(--bdr)">
+        <b style="color:#38bdf8;font-size:12px">${c.user} ✔</b>
+        <div style="font-size:14px;margin-top:2px">${c.msg}</div>
+      </div>`;
+    });
+    $("chatBox").innerHTML = html;
+    $("chatBox").scrollTop = $("chatBox").scrollHeight;
+  });
+}
+
+$("adminUnlockBtn").onclick = () => {
+  const saved = localStorage.getItem("z_admin_pass");
+  const val = $("adminPassInput").value.trim();
+  if (!val) return;
+  if (!saved) { localStorage.setItem("z_admin_pass", val); isAdmin = true; alert("नया Admin Passcode सेट हो गया!"); }
+  else if (val === saved) { isAdmin = true; alert("Admin Mode चालू हो गया!"); }
+  else alert("गलत पासवर्ड!");
+  loadFeed();
+};
+
+window.switchTab = (tab, btn) => {
+  ["Home", "Chat", "Profile"].forEach(t => $("tab" + t).classList.toggle("hidden", t !== tab));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+};
+
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferredPrompt = e; $("installBtn").classList.remove("hidden");
+});
+$("installBtn").onclick = () => { if (deferredPrompt) deferredPrompt.prompt(); };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
