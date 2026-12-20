@@ -269,3 +269,108 @@ ${escapeHTML(c.msg)}
 `; }); $("chatBox").innerHTML = html || `
 अभी कोई मैसेज नहीं है।
 `; $("chatBox").scrollTop = $("chatBox").scrollHeight; }, err => { $("chatBox").textContent = "Chat error: " + err.message; }); } document.querySelectorAll(".nav").forEach(button => button.addEventListener("click", () => { const tab = button.dataset.tab; ["Home","Chat","Profile"].forEach(name => $("tab" + name).classList.toggle("hidden", name !== tab)); document.querySelectorAll(".nav").forEach(b => b.classList.toggle("active", b === button)); })); window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); deferredPrompt = event; $("installBtn").classList.remove("hidden"); }); $("installBtn").addEventListener("click", async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $("installBtn").classList.add("hidden"); }); if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker registration failed:", err))); }                                       
+
+        } catch (err) { alert("Story error: " + err.message); }
+      };
+      input.click();
+    });
+
+    function loadStories() {
+      storiesUnsub = onSnapshot(collection(db, "stories"), snap => {
+        const now = Date.now(); let html = "";
+        snap.forEach(item => {
+          const s = item.data();
+          if (Number(s.expiresAt) > now) html += `<div class="story-item" data-user="${escapeHTML(s.author)}" data-img="${escapeHTML(s.img)}" data-caption="${escapeHTML(s.caption || "")}"><div class="story-ring"><img src="${escapeHTML(s.img)}" alt="Story"></div>${escapeHTML(s.author || "User")}</div>`;
+        });
+        $("storiesList").innerHTML = html || `<span class="muted">+ Add Story दबाकर पहली स्टोरी लगाएं</span>`;
+      }, err => { $("storiesList").textContent = "Stories error: " + err.message; });
+    }
+
+    $("storiesList").addEventListener("click", event => {
+      const item = event.target.closest(".story-item"); if (!item) return;
+      $("stModalUser").textContent = item.dataset.user;
+      $("stModalImg").src = item.dataset.img;
+      $("stModalTxt").textContent = item.dataset.caption;
+      $("storyModal").classList.add("open");
+    });
+
+    $("closeStory").addEventListener("click", () => $("storyModal").classList.remove("open"));
+    $("storyModal").addEventListener("click", e => {
+      if (e.target === $("storyModal")) $("storyModal").classList.remove("open");
+    });
+
+    $("sendChatBtn").addEventListener("click", sendChat);
+    $("chatInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") sendChat();
+    });
+
+    async function sendChat() {
+      const msg = $("chatInput").value.trim();
+      if (!msg || !currentUser) return;
+      $("sendChatBtn").disabled = true;
+      try {
+        await addDoc(collection(db, "chats"), {
+          uid: currentUser.uid,
+          user: displayName(currentUser),
+          msg: msg.slice(0,1000),
+          createdAt: serverTimestamp()
+        });
+        $("chatInput").value = "";
+      } catch (err) {
+        alert("Chat error: " + err.message);
+      } finally {
+        $("sendChatBtn").disabled = false;
+      }
+    }
+
+    function loadChat() {
+      const q = query(collection(db, "chats"), orderBy("createdAt", "asc"));
+      chatUnsub = onSnapshot(q, snap => {
+        let html = "";
+        snap.forEach(item => {
+          const c = item.data();
+          html += `<div class="bubble"><b style="color:var(--blue);font-size:12px">${escapeHTML(c.user || "User")}</b><div>${escapeHTML(c.msg)}</div></div>`;
+        });
+        $("chatBox").innerHTML = html || `<div class="empty">अभी कोई मैसेज नहीं है।</div>`;
+        $("chatBox").scrollTop = $("chatBox").scrollHeight;
+      }, err => {
+        $("chatBox").textContent = "Chat error: " + err.message;
+      });
+    }
+
+    document.querySelectorAll(".nav").forEach(button => {
+      button.addEventListener("click", () => {
+        const tab = button.dataset.tab;
+        ["Home","Chat","Profile"].forEach(name =>
+          $("tab" + name).classList.toggle("hidden", name !== tab)
+        );
+        document.querySelectorAll(".nav").forEach(b =>
+          b.classList.toggle("active", b === button)
+        );
+      });
+    });
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredPrompt = event;
+      $("installBtn").classList.remove("hidden");
+    });
+
+    $("installBtn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      $("installBtn").classList.add("hidden");
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(err =>
+          console.warn("Service worker registration failed:", err)
+        );
+      });
+    }
+  </script>
+</body>
+</html>
